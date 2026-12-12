@@ -15,6 +15,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check release versions before building
+        run: |
+          version=$(node -p "require('./package.json').version")
+          grep -Fx "version: '$version'" snap/snapcraft.yaml
+          test "$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')" = "$version"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
       - name: Install build tools
         run: |
           npm ci
